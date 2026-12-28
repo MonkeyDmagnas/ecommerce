@@ -1,0 +1,5 @@
+#dango framework .gitignore file
+
+./venv
+.pg_pass
+.pg_service.conf
