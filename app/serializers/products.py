@@ -6,7 +6,7 @@ from app.models.products import Product
 class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
-        fields = ["id", "name", "description", "price", "image", "stock",
+        fields = ["id", "name", "description", "price", "image", "stock", "password", "is_active",
                   "created_at", "updated_at"]
 
         def validate_price(self, value):

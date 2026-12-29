@@ -40,38 +40,33 @@
 
 
 #create apis GET, POST, PUT, DELETE for the product model
-import uuid
+from rest_framework import generics, viewsets
+from rest_framework.authtoken.models import Token
+from rest_framework.authtoken.views import ObtainAuthToken
+from rest_framework.permissions import AllowAny, IsAdminUser
+from rest_framework.response import Response
 
-from rest_framework import viewsets
-from rest_framework.permissions import IsAdminUser
 from app.models.auth import User
 from app.serializers.auth import UserSerializer
 
-class UserListViewSet(viewsets.ModelViewSet):
-    queryset = User.objects.all()
+
+class RegisterView(generics.CreateAPIView):
+    # Creates a regular user: is_staff is not annn serializer field, so it stays False
     serializer_class = UserSerializer
-    permission_classes = []  # Allow any user (authenticated or not) to access this view
+    authentication_classes = []
+    permission_classes = [AllowAny]
 
-#Product POST Api
-# class UserCreateViewSet(viewsets.ModelViewSet):
-#     if request.method == 'POST':
-#         serializer = self.get_serializer(data=request.data)
-#         serializer.is_valid(raise_exception=True)
-#         user = serializer.save()
-#         return Response({
-#             "user": UserSerializer(user, context=self.get_serializer_context()).data,
-#             "token": AuthToken.objects.create(user)[1]
-#         })
-#     queryset = User.objects.all()
-#     serializer_class = UserSerializer
-#     permission_classes = []  # Allow any user (authenticated or not) to access this view
 
-# class UserUpdateViewSet(viewsets.ModelViewSet):
-#     queryset = User.objects.all()  # Fetch the user by UUID
-#     serializer_class = UserSerializer
-#     permission_classes = []  # Only allow admin users to access this view
+class LoginView(ObtainAuthToken):
+    def post(self, request, *args, **kwargs):
+        serializer = self.serializer_class(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data["user"]
+        token, _ = Token.objects.get_or_create(user=user)
+        return Response({"token": token.key, "user": UserSerializer(user).data})
 
-# class UserDeleteViewSet(viewsets.ModelViewSet):
-#     queryset = User.objects.all()
+
+# class UserListViewSet(viewsets.ModelViewSet):
+#     queryset = User.objects.all().order_by("username")
 #     serializer_class = UserSerializer
-#     permission_classes = []  # Only allow admin users to access this view
+#     permission_classes = [IsAdminUser]
