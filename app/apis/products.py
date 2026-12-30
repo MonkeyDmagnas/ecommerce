@@ -17,14 +17,14 @@ class ProductListViewSet(viewsets.ModelViewSet):
 class ProductCreateViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
-    permission_classes = []  # Allow any user (authenticated or not) to access this view
+    permission_classes = [IsAdminUser]
 
 class ProductUpdateViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()  # Fetch the product by UUID
     serializer_class = ProductSerializer
-    permission_classes = []  # Only allow admin users to access this view
+    permission_classes = [IsAdminUser]  # Only allow admin users to access this view
 
 class ProductDeleteViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
-    permission_classes = []  # Only allow admin users to access this view
+    permission_classes = [IsAdminUser]  # Only allow admin users to access this view
